@@ -1,5 +1,7 @@
 -- Data transformation scripts to populate star schema from OLTP
 
+SET search_path TO analytics, raw, public;
+
 -- ===== MEMBER DIMENSION POPULATION =====
 INSERT INTO dim_member (
     member_key, member_id, first_name, last_name, full_name, document,
@@ -26,12 +28,11 @@ FROM socio;
 -- ===== EVENT DIMENSION POPULATION =====
 -- Events
 INSERT INTO dim_event (
-    event_key, event_id, event_name, event_type, sport, location,
+    event_id, event_name, event_type, sport, location,
     event_date, event_time, event_datetime, event_year, event_month, event_quarter,
     is_weekend_event, venue_type
 )
 SELECT 
-    idevento as event_key,
     idevento as event_id,
     nombre as event_name,
     'EVENT' as event_type,
@@ -58,12 +59,11 @@ FROM evento;
 
 -- Partidos (Sports matches)
 INSERT INTO dim_event (
-    event_key, event_id, event_name, event_type, sport, location,
+    event_id, event_name, event_type, sport, location,
     event_date, event_time, event_datetime, event_year, event_month, event_quarter,
     is_weekend_event, venue_type
 )
 SELECT 
-    idpartido as event_key,
     idpartido as event_id,
     CONCAT(equipolocal, ' vs ', equipovisita) as event_name,
     'PARTIDO' as event_type,
@@ -81,12 +81,11 @@ FROM partido;
 
 -- Actividades (Activities)
 INSERT INTO dim_event (
-    event_key, event_id, event_name, event_type, sport, location,
+    event_id, event_name, event_type, sport, location,
     event_date, event_time, event_datetime, event_year, event_month, event_quarter,
     is_weekend_event, venue_type
 )
 SELECT 
-    idactividad as event_key,
     idactividad as event_id,
     nombre as event_name,
     'ACTIVIDAD' as event_type,
@@ -116,22 +115,25 @@ INSERT INTO fact_ticket_sales (
     ticket_sale_key, member_key, event_key, date_key, ticket_id, ticket_price,
     sale_date, sale_time, sale_datetime, event_type
 )
-SELECT 
-    identrada as ticket_sale_key,
-    idsocio as member_key,
-    COALESCE(idevento, idpartido, idactividad) as event_key,
-    EXTRACT(EPOCH FROM CURRENT_DATE)::INT as date_key, -- Using current date as sale date
-    identrada as ticket_id,
-    precio as ticket_price,
+SELECT
+    e.identrada as ticket_sale_key,
+    e.idsocio as member_key,
+    ev.event_key,
+    EXTRACT(EPOCH FROM CURRENT_DATE)::INT as date_key, -- No sale timestamp in raw.entrada
+    e.identrada as ticket_id,
+    e.precio as ticket_price,
     CURRENT_DATE as sale_date,
     CURRENT_TIME as sale_time,
     CURRENT_TIMESTAMP as sale_datetime,
-    CASE 
-        WHEN idevento IS NOT NULL THEN 'EVENT'
-        WHEN idpartido IS NOT NULL THEN 'PARTIDO'
-        WHEN idactividad IS NOT NULL THEN 'ACTIVIDAD'
-    END as event_type
-FROM entrada;
+    ev.event_type
+FROM entrada e
+JOIN dim_event ev
+    ON ev.event_id = COALESCE(e.idevento, e.idpartido, e.idactividad)
+    AND ev.event_type = CASE
+        WHEN e.idevento IS NOT NULL THEN 'EVENT'
+        WHEN e.idpartido IS NOT NULL THEN 'PARTIDO'
+        WHEN e.idactividad IS NOT NULL THEN 'ACTIVIDAD'
+    END;
 
 -- ===== DUES PAYMENTS FACT POPULATION =====
 INSERT INTO fact_dues_payments (
@@ -177,9 +179,9 @@ INSERT INTO fact_attendance (
     attendance_time, attendance_datetime, event_type, sport, location
 )
 SELECT 
-    ROW_NUMBER() OVER (ORDER BY e.identrada) as attendance_key,
-    e.idsocio as member_key,
-    COALESCE(e.idevento, e.idpartido, e.idactividad) as event_key,
+    ROW_NUMBER() OVER (ORDER BY fts.ticket_sale_key) as attendance_key,
+    fts.member_key,
+    fts.event_key,
     EXTRACT(EPOCH FROM ev.event_date)::INT as date_key,
     ev.event_date as attendance_date,
     ev.event_time as attendance_time,
@@ -187,8 +189,8 @@ SELECT
     ev.event_type,
     ev.sport,
     ev.location
-FROM entrada e
-JOIN dim_event ev ON COALESCE(e.idevento, e.idpartido, e.idactividad) = ev.event_id
+FROM fact_ticket_sales fts
+JOIN dim_event ev ON fts.event_key = ev.event_key
 WHERE RANDOM() < 0.8; -- Simulate 80% attendance rate
 
 

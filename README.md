@@ -1,5 +1,7 @@
 # Pipeline de Analíticas del Club
 
+[**Abrir la demo interactiva**](https://iv0d.github.io/data_pipeline_clubdb/) · Datos de ejemplo
+
 Una solución integral de analíticas construida sobre principios de stack de datos moderno utilizando un ELT pipeline (con PostgreSQL + dbt SQL y SQL Server T-SQL), que incluye esquema estrella, transformaciones dbt, orquestación Airflow e ingesta de datos con Python. Este fue un proyecto entregado como resultado de un Trabajo Final Integrador (que eventualmente mejoré un poco) para la asignatura de Ingeniería de Datos I, que simula los datos operativos de un club deportivo, crea un warehouse y muestra KPIs.
 
 ## 🏗️ Resumen de Arquitectura
@@ -61,32 +63,29 @@ graph TB
 - **Ingresos por Eventos** - Rendimiento de venta de entradas
 - **Tasa de Retención** - Métricas de compromiso de miembros
 
+## Resultados y próximos pasos
+
+Con los datos de ejemplo, PostgreSQL carga 15 ventas de entradas, 15 cuotas, 15 socios activos y 45 eventos, partidos y actividades. El dashboard muestra **$18.600 en ventas de entradas** y **$35.000 en cuotas cobradas**. Los importes se miden sumando `ticket_price` en `analytics.fact_ticket_sales` y `payment_amount` para las 7 filas con `is_paid = true` en `analytics.fact_dues_payments`. El número de socios activos sale de `analytics.dim_member.status_active`.
+
+La demo publica una captura del esquema estrella generado con los scripts SQL y permite explorar ingresos, cuotas y socios. Los datos de origen carecen de fechas de venta y de pago, así que se usa la fecha de carga para las entradas y el vencimiento para las cuotas pagadas. La asistencia se simula en SQL y queda fuera del dashboard. Airflow, dbt y Soda forman parte del flujo local.
+
+El siguiente paso es incorporar fechas reales de venta y cobro, registrar asistencia mediante check-in y validar el flujo completo de Airflow, dbt y Soda con una prueba de integración.
+
 ## 🚀 Inicio Rápido
 
-### Prerrequisitos
-
-- Docker & Docker Compose
-- Python 3.9+
-- PostgreSQL 15+
-- SQL Server 2019
-
-### Configuración en 5 Comandos
+Para ejecutar el dashboard con PostgreSQL local, se necesita Docker Compose y Python 3.11. Ejecutar desde la raíz del repositorio sobre una base de datos nueva.
 
 ```bash
-# 1. Clonar y navegar
-git clone <repository-url>
-cd club-analytics
+git clone https://github.com/Iv0D/data_pipeline_clubdb.git
+cd data_pipeline_clubdb
 
-# 2. Iniciar servicios
-docker-compose up -d
+docker compose up -d --wait postgres
+docker compose exec -T postgres psql -U postgres -d club_analytics -v ON_ERROR_STOP=1 < sql/star_schema.sql
+docker compose exec -T postgres psql -U postgres -d club_analytics -v ON_ERROR_STOP=1 < sql/populate_star_schema.sql
 
-# 3. Esperar a que los servicios se inicialicen
-sleep 30
-
-# 4. Ejecutar pipeline de datos
-docker-compose exec airflow-webserver python /opt/airflow/scripts/data_ingestion.py
-
-# 5. Ver dashboard
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install pandas plotly streamlit sqlalchemy psycopg2-binary
 streamlit run streamlit_app.py
 ```
 
@@ -178,10 +177,9 @@ soda scan -d postgres_local -c soda/configuration.yml
 - **Detección de Anomalías**: Validación estadística
 
 ### Visualización
-- **Dashboard Streamlit**: Analíticas interactivas
-- **Métricas en Tiempo Real**: Actualizaciones de datos en vivo
+- **Dashboard Streamlit**: Ingresos por entradas, cuotas cobradas, socios activos y cuotas por socio activo
 - **Filtrado**: Rangos de fechas, tipos de eventos, estado de miembros
-- **Exportación**: Exportación de datos CSV/JSON
+- **Detalle**: Tablas de entradas, cuotas, socios y eventos
 
 ## 🔧 Configuración
 
@@ -259,28 +257,9 @@ GROUP BY dm.registration_year, dm.registration_month
 ORDER BY dm.registration_year, dm.registration_month;
 ```
 
-## 🚀 Despliegue en la Nube (Opcional)
+## Despliegue de la demo
 
-### Configuración AWS Free Tier
-```bash
-# S3 para almacenamiento de datos raw
-aws s3 mb s3://club-analytics-raw
-
-# Redshift Serverless para data warehouse
-aws redshift-serverless create-workgroup --workgroup-name club-analytics
-
-# Glue para procesamiento ETL
-aws glue create-job --name club-analytics-etl
-```
-
-### Databricks Community
-```bash
-# Delta Lake para almacenamiento de datos
-spark.sql("CREATE DATABASE IF NOT EXISTS club_analytics")
-
-# Tablas Delta para hechos y dimensiones
-spark.sql("CREATE TABLE fact_ticket_sales USING DELTA")
-```
+GitHub Actions crea una base PostgreSQL temporal, ejecuta los scripts SQL con los datos de ejemplo y exporta las columnas que usa el dashboard. GitHub Pages sirve la captura y ejecuta la aplicación Streamlit en el navegador con Stlite. El flujo se ejecuta al cambiar el dashboard o sus datos de ejemplo en `main`.
 
 ## 📚 Documentación
 

@@ -1,0 +1,72 @@
+name: Deploy dashboard demo
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - .github/workflows/deploy-demo.yml
+      - demo/**
+      - sql/init/**
+      - sql/star_schema.sql
+      - sql/populate_star_schema.sql
+      - streamlit_app.py
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: dashboard-pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:15
+        env:
+          POSTGRES_DB: club_analytics
+          POSTGRES_PASSWORD: postgres
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d club_analytics"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install dashboard dependencies
+        run: pip install 'pandas>=2.2,<3' 'plotly==6.5.2' 'streamlit>=1.50,<2' 'SQLAlchemy>=2,<3' 'psycopg2-binary>=2.9,<3'
+      - name: Load the sample warehouse
+        env:
+          PGPASSWORD: postgres
+        run: |
+          psql -h localhost -U postgres -d club_analytics -v ON_ERROR_STOP=1 \
+            -f sql/init/01_create_tables.sql -f sql/init/02_insert_data.sql \
+            -f sql/star_schema.sql -f sql/populate_star_schema.sql
+      - name: Package the dashboard
+        run: |
+          mkdir dist
+          cp demo/index.html streamlit_app.py dist/
+          python -m demo.export_snapshot dist/dashboard_snapshot.json
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/deploy-pages@v4
+        id: deployment

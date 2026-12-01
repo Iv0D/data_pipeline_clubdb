@@ -1,10 +1,6 @@
 -- Initialize Club Analytics Database
 -- This script creates the OLTP tables and loads initial data
 
--- Create database and schema
-CREATE DATABASE club_analytics;
-\c club_analytics;
-
 -- Create schemas
 CREATE SCHEMA IF NOT EXISTS raw;
 CREATE SCHEMA IF NOT EXISTS analytics;

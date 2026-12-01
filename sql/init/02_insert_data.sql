@@ -1,5 +1,4 @@
 -- Insert initial data into OLTP tables
-\c club_analytics;
 
 -- Insert deporte data
 INSERT INTO raw.deporte VALUES 
