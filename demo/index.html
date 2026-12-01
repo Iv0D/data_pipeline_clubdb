@@ -3,17 +3,21 @@
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Club Analytics Dashboard</title>
+    <title>Club Analytics</title>
+    <meta name="description" content="Explore ticket revenue, membership dues and club activity with sample data.">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@stlite/browser@1.13.0/build/stlite.css">
     <script type="module" src="https://cdn.jsdelivr.net/npm/@stlite/browser@1.13.0/build/stlite.js"></script>
   </head>
   <body>
     <streamlit-app src="./streamlit_app.py">
       <app-file name="dashboard_snapshot.json" url="./dashboard_snapshot.json"></app-file>
+      <app-file name="dashboard.css" url="./dashboard.css"></app-file>
+      <app-file name=".streamlit/config.toml" url="./streamlit-config.toml"></app-file>
       <app-requirements>
         pandas
         plotly==6.5.2
       </app-requirements>
     </streamlit-app>
+    <noscript>Enable JavaScript to open the dashboard.</noscript>
   </body>
 </html>

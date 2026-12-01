@@ -63,202 +63,222 @@ def load_dashboard_data():
     return query_dashboard_data()
 
 
-# Main dashboard
+EVENT_TYPES = {"EVENT": "Events", "PARTIDO": "Matches", "ACTIVIDAD": "Activities"}
+ACCENT = "#0f766e"
+STYLE = Path(__file__).with_name("dashboard.css")
+
+
+def render_chart(title, figure, *, has_data, currency_axis=None):
+    with st.container(border=True):
+        st.subheader(title)
+        if not has_data:
+            st.info("No records match these filters.")
+            return
+
+        figure.update_layout(
+            template="plotly_white",
+            height=248,
+            margin=dict(l=4, r=14, t=14, b=8),
+            paper_bgcolor="rgba(0,0,0,0)",
+            plot_bgcolor="rgba(0,0,0,0)",
+            font=dict(family="system-ui, sans-serif", size=12, color="#475569"),
+            showlegend=False,
+            hoverlabel=dict(bgcolor="#14283f", font_color="white"),
+            bargap=0.44,
+        )
+        figure.update_xaxes(title=None, automargin=True, gridcolor="#e7eef4")
+        figure.update_yaxes(title=None, automargin=True, gridcolor="#e7eef4")
+        if currency_axis == "x":
+            figure.update_xaxes(tickprefix="$", separatethousands=True)
+        if currency_axis == "y":
+            figure.update_yaxes(tickprefix="$", separatethousands=True)
+
+        st.plotly_chart(figure, theme=None, config={"displayModeBar": False})
+
+
+def render_records(ticket_sales, dues_payments, members, events):
+    st.header("Records")
+    tabs = st.tabs(["Ticket sales", "Dues payments", "Members", "Events"])
+
+    tickets = ticket_sales.assign(event_type=ticket_sales["event_type"].map(EVENT_TYPES))
+    event_details = events.assign(event_type=events["event_type"].map(EVENT_TYPES))
+    table_specs = [
+        (tickets, {
+            "full_name": "Member", "event_name": "Event", "event_type": "Type",
+            "ticket_price": st.column_config.NumberColumn("Ticket price", format="dollar"),
+            "sale_date": st.column_config.DateColumn("Sale date", format="MMM D, YYYY"),
+        }),
+        (dues_payments, {
+            "full_name": "Member",
+            "payment_amount": st.column_config.NumberColumn("Dues amount", format="dollar"),
+            "payment_status": "Status", "payment_date": st.column_config.DateColumn(
+                "Payment date", format="MMM D, YYYY"
+            ),
+        }),
+        (members, {
+            "full_name": "Member", "status": "Status",
+            "registration_date": st.column_config.DateColumn("Joined", format="MMM D, YYYY"),
+            "member_tenure_months": "Membership (months)",
+        }),
+        (event_details, {
+            "event_name": "Event", "event_type": "Type", "sport": "Sport",
+            "event_date": st.column_config.DateColumn("Date", format="MMM D, YYYY"),
+            "location": "Venue",
+        }),
+    ]
+
+    for tab, (frame, columns) in zip(tabs, table_specs):
+        with tab:
+            if frame.empty:
+                st.info("No records match these filters.")
+                continue
+            records = frame[list(columns)].head(20).copy()
+            for name in records.columns.intersection(
+                ["sale_date", "payment_date", "registration_date", "event_date"]
+            ):
+                records[name] = pd.to_datetime(records[name])
+            st.caption(f"Showing {len(records):,} of {len(frame):,} records")
+            st.dataframe(records, hide_index=True, column_config=columns)
+
+
 def main():
-    st.set_page_config(
-        page_title="Club Analytics Dashboard",
-        page_icon="🏆",
-        layout="wide",
-        initial_sidebar_state="expanded",
+    st.set_page_config(page_title="Club Analytics", layout="wide", initial_sidebar_state="auto")
+    st.markdown(f"<style>{STYLE.read_text(encoding='utf-8')}</style>", unsafe_allow_html=True)
+    source = "Sample data snapshot" if SNAPSHOT.exists() else "PostgreSQL warehouse"
+    st.markdown(
+        f"""
+        <section class="club-banner">
+          <div class="club-source">{source}</div>
+          <h1>Club Analytics</h1>
+          <p>Ticket revenue, membership dues and club activity.</p>
+        </section>
+        """,
+        unsafe_allow_html=True,
     )
-    st.title("🏆 Club Analytics Dashboard")
-    if SNAPSHOT.exists():
-        st.caption("Interactive demo using the club's sample data.")
-    st.markdown("---")
 
     with st.spinner("Loading data..."):
         data = load_dashboard_data()
-        ticket_sales = data["ticket_sales"]
-        dues_payments = data["dues_payments"]
-        members = data["members"]
-        events = data["events"]
+    ticket_sales = data["ticket_sales"]
+    dues_payments = data["dues_payments"]
+    members = data["members"]
 
-    st.sidebar.header("Filters")
     sale_dates = pd.to_datetime(ticket_sales["sale_date"])
     dues_dates = pd.to_datetime(dues_payments["payment_date"]).fillna(
         pd.to_datetime(dues_payments["due_date"])
     )
     dates = pd.concat([sale_dates, dues_dates]).dropna()
-    date_range = ()
-    if not dates.empty:
-        min_date = dates.min().date()
-        max_date = dates.max().date()
-        date_range = st.sidebar.date_input(
-            "Date Range",
-            value=(min_date, max_date),
-            min_value=min_date,
-            max_value=max_date,
+
+    with st.sidebar:
+        st.header("Filters")
+        date_range = ()
+        if not dates.empty:
+            min_date = dates.min().date()
+            max_date = dates.max().date()
+            date_range = st.date_input(
+                "Date range",
+                value=(min_date, max_date),
+                min_value=min_date,
+                max_value=max_date,
+                format="YYYY/MM/DD",
+            )
+        event_types = st.multiselect(
+            "Ticket event types",
+            options=list(EVENT_TYPES),
+            default=list(EVENT_TYPES),
+            format_func=EVENT_TYPES.__getitem__,
         )
+        member_statuses = st.multiselect(
+            "Dues member status",
+            options=["Active", "Inactive"],
+            default=["Active", "Inactive"],
+        )
+        st.caption("The date range applies to ticket sales and dues.")
 
-    # Event type filter
-    event_types = st.sidebar.multiselect(
-        "Event Types",
-        options=['EVENT', 'PARTIDO', 'ACTIVIDAD'],
-        default=['EVENT', 'PARTIDO', 'ACTIVIDAD']
-    )
-
-    # Member status filter
-    member_statuses = st.sidebar.multiselect(
-        "Member Status",
-        options=['Active', 'Inactive'],
-        default=['Active', 'Inactive']
-    )
-
-    # Apply filters
     if len(date_range) == 2:
         start_date, end_date = map(pd.Timestamp, date_range)
         ticket_sales = ticket_sales[sale_dates.between(start_date, end_date)]
         dues_payments = dues_payments[dues_dates.between(start_date, end_date)]
-    ticket_sales = ticket_sales[ticket_sales['event_type'].isin(event_types)]
-    dues_payments = dues_payments[dues_payments['member_status'].isin(member_statuses)]
 
-    # Key Metrics
-    st.header("📊 Key Metrics")
+    ticket_sales = ticket_sales[ticket_sales["event_type"].isin(event_types)]
+    dues_payments = dues_payments[dues_payments["member_status"].isin(member_statuses)]
+    paid_dues = dues_payments[dues_payments["is_paid"].eq(True)]
+    total_dues = paid_dues["payment_amount"].sum()
+    active_members = int(members["status_active"].eq(True).sum())
+    avg_dues = total_dues / active_members if active_members else 0
 
-    col1, col2, col3, col4 = st.columns(4)
+    st.header("Overview")
+    metrics = [
+        ("Ticket revenue", f"${ticket_sales['ticket_price'].sum():,.2f}",
+         f"{len(ticket_sales):,} tickets sold"),
+        ("Dues collected", f"${total_dues:,.2f}", f"{len(paid_dues):,} payments"),
+        ("Active members", f"{active_members:,}", f"{len(members):,} total members"),
+        ("Dues per member", f"${avg_dues:,.2f}", "Per active member"),
+    ]
+    for column, (label, value, note) in zip(st.columns(4), metrics):
+        with column, st.container(border=True):
+            st.metric(label, value)
+            st.caption(note)
 
-    with col1:
-        total_revenue = ticket_sales['ticket_price'].sum()
-        st.metric(
-            label="Total Ticket Revenue",
-            value=f"${total_revenue:,.2f}",
-            delta=f"{len(ticket_sales)} tickets sold"
+    monthly_revenue = (
+        ticket_sales.assign(month=sale_dates.dt.to_period("M"))
+        .groupby("month")["ticket_price"]
+        .sum()
+        .reset_index()
+    )
+    monthly_revenue["month"] = monthly_revenue["month"].dt.strftime("%b %Y")
+    event_revenue = (
+        ticket_sales.assign(category=ticket_sales["event_type"].map(EVENT_TYPES))
+        .groupby("category")["ticket_price"]
+        .sum()
+        .sort_values()
+        .reset_index()
+    )
+
+    st.header("Revenue")
+    trend, breakdown = st.columns([3, 2])
+    with trend:
+        chart = px.bar(
+            monthly_revenue, x="month", y="ticket_price", color_discrete_sequence=[ACCENT]
         )
-
-    with col2:
-        paid_dues = dues_payments[dues_payments['is_paid'].eq(True)]
-        total_dues = paid_dues['payment_amount'].sum()
-        st.metric(
-            label="Total Dues Collected",
-            value=f"${total_dues:,.2f}",
-            delta=f"{len(paid_dues)} payments"
+        chart.update_xaxes(type="category")
+        chart.update_traces(width=0.38, hovertemplate="%{x}<br>$%{y:,.2f}<extra></extra>")
+        render_chart("Ticket revenue by month", chart, has_data=not monthly_revenue.empty,
+                     currency_axis="y")
+    with breakdown:
+        chart = px.bar(
+            event_revenue, x="ticket_price", y="category", orientation="h",
+            color_discrete_sequence=["#355578"],
         )
+        chart.update_traces(hovertemplate="%{y}<br>$%{x:,.2f}<extra></extra>")
+        render_chart("Ticket revenue by event type", chart, has_data=not event_revenue.empty,
+                     currency_axis="x")
 
-    with col3:
-        active_members = len(members[members['status_active'].eq(True)])
-        st.metric(
-            label="Active Members",
-            value=active_members,
-            delta=f"{len(members)} total members"
+    st.header("Membership")
+    registrations = (
+        pd.to_datetime(members["registration_date"]).dt.to_period("M")
+        .value_counts().sort_index().rename_axis("month").reset_index(name="count")
+    )
+    registrations["month"] = registrations["month"].dt.strftime("%b %Y")
+    payment_status = dues_payments["payment_status"].value_counts().rename_axis("status")
+    payment_status = payment_status.reset_index(name="count")
+    member_chart, dues_chart = st.columns([3, 2])
+    with member_chart:
+        chart = px.bar(registrations, x="month", y="count", color_discrete_sequence=[ACCENT])
+        chart.update_xaxes(type="category")
+        chart.update_yaxes(dtick=1 if registrations["count"].max() <= 20 else None)
+        chart.update_traces(hovertemplate="%{x}<br>%{y} registrations<extra></extra>")
+        render_chart("New members by month", chart, has_data=not registrations.empty)
+    with dues_chart:
+        chart = px.bar(
+            payment_status, x="status", y="count", color="status",
+            color_discrete_map={"Paid": ACCENT, "Overdue": "#a45522", "Pending": "#57728d"},
+            category_orders={"status": ["Paid", "Pending", "Overdue"]},
         )
+        chart.update_yaxes(dtick=1 if payment_status["count"].max() <= 20 else None)
+        chart.update_traces(hovertemplate="%{x}<br>%{y} dues records<extra></extra>")
+        render_chart("Dues by payment status", chart, has_data=not payment_status.empty)
 
-    with col4:
-        avg_revenue_per_member = total_dues / active_members if active_members > 0 else 0
-        st.metric(
-            label="Avg Dues per Active Member",
-            value=f"${avg_revenue_per_member:,.2f}",
-        )
-
-    st.markdown("---")
-
-    # Charts
-    col1, col2 = st.columns(2)
-
-    with col1:
-        st.subheader("📈 Revenue Trends")
-
-        # Monthly revenue
-        monthly_revenue = (
-            ticket_sales.assign(period=sale_dates.dt.strftime("%Y-%m"))
-            .groupby("period", as_index=False)["ticket_price"]
-            .sum()
-        )
-
-        fig_revenue = px.line(
-            monthly_revenue,
-            x='period',
-            y='ticket_price',
-            title="Monthly Ticket Revenue",
-            markers=True,
-            labels={'ticket_price': 'Revenue ($)', 'period': 'Month'}
-        )
-        st.plotly_chart(fig_revenue, use_container_width=True)
-
-    with col2:
-        st.subheader("🎯 Event Performance")
-
-        # Event type revenue
-        event_revenue = ticket_sales.groupby('event_type')['ticket_price'].sum().reset_index()
-
-        fig_event = px.pie(
-            event_revenue,
-            values='ticket_price',
-            names='event_type',
-            title="Revenue by Event Type"
-        )
-        st.plotly_chart(fig_event, use_container_width=True)
-
-    # Member Analysis
-    st.subheader("👥 Member Analysis")
-
-    col1, col2 = st.columns(2)
-
-    with col1:
-        # Member registration trends
-        registration_period = pd.to_datetime(members['registration_date']).dt.strftime("%Y-%m")
-        member_registrations = registration_period.value_counts().sort_index()
-
-        fig_members = px.bar(
-            member_registrations.rename_axis('period').reset_index(name='registrations'),
-            x='period',
-            y='registrations',
-            title="Member Registrations by Month",
-            labels={'registrations': 'New Members', 'period': 'Month'}
-        )
-        st.plotly_chart(fig_members, use_container_width=True)
-
-    with col2:
-        # Payment status distribution
-        payment_status = dues_payments['payment_status'].value_counts().reset_index(name='count')
-        payment_status.columns = ['payment_status', 'count']
-
-        fig_payments = px.bar(
-            payment_status,
-            x='payment_status',
-            y='count',
-            title="Payment Status Distribution",
-            labels={'count': 'Number of Payments', 'payment_status': 'Status'}
-        )
-        st.plotly_chart(fig_payments, use_container_width=True)
-
-    # Data Tables
-    st.subheader("📋 Detailed Data")
-
-    tab1, tab2, tab3, tab4 = st.tabs(["Ticket Sales", "Dues Payments", "Members", "Events"])
-
-    with tab1:
-        st.dataframe(
-            ticket_sales[['full_name', 'event_name', 'event_type', 'ticket_price', 'sale_date']].head(20),
-            use_container_width=True
-        )
-
-    with tab2:
-        st.dataframe(
-            dues_payments[['full_name', 'payment_amount', 'payment_status', 'payment_date']].head(20),
-            use_container_width=True
-        )
-
-    with tab3:
-        st.dataframe(
-            members[['full_name', 'status', 'registration_date', 'member_tenure_months']].head(20),
-            use_container_width=True
-        )
-
-    with tab4:
-        st.dataframe(
-            events[['event_name', 'event_type', 'sport', 'event_date', 'location']].head(20),
-            use_container_width=True
-        )
+    render_records(ticket_sales, dues_payments, members, data["events"])
 
 
 if __name__ == "__main__":

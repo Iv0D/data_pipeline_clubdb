@@ -1,6 +1,6 @@
 -- Insert initial data into OLTP tables
 
--- Insert deporte data
+-- Seed sports
 INSERT INTO raw.deporte VALUES 
 ('Fútbol'),
 ('Básquet'),
@@ -18,7 +18,7 @@ INSERT INTO raw.deporte VALUES
 ('Gimnasia'),
 ('Judo');
 
--- Insert equipo data
+-- Seed teams
 INSERT INTO raw.equipo VALUES
 (1, 'UADE Fútbol', 1, 'Fútbol'),
 (2, 'UADE Básquet', 1, 'Básquet'),
@@ -36,7 +36,7 @@ INSERT INTO raw.equipo VALUES
 (14, 'UADE Gimnasia', 1, 'Gimnasia'),
 (15, 'UADE Judo', 1, 'Judo');
 
--- Insert socio data
+-- Seed members
 INSERT INTO raw.socio VALUES 
 (1, 'Juan', 'Pérez', '12345678', '2024-06-01', 1),
 (2, 'Ana', 'Gómez', '23456789', '2024-06-02', 1),
@@ -54,7 +54,7 @@ INSERT INTO raw.socio VALUES
 (14, 'Nicolás', 'Castro', '44556677', '2024-06-14', 1),
 (15, 'Camila', 'Vega', '55667788', '2024-06-15', 1);
 
--- Insert evento data
+-- Seed events
 INSERT INTO raw.evento VALUES 
 (1, 'Concierto Rock', '2024-07-01', '20:00', 'Auditorio A'),
 (2, 'Feria de Libros', '2024-07-02', '10:00', 'Salón B'),
@@ -72,7 +72,7 @@ INSERT INTO raw.evento VALUES
 (14, 'Torneo Ajedrez', '2024-07-14', '14:00', 'Salón F'),
 (15, 'Teatro Infantil', '2024-07-15', '16:00', 'Teatro 2');
 
--- Insert actividad data
+-- Seed activities
 INSERT INTO raw.actividad VALUES 
 (1, 'Taller de teatro', '2024-07-01', '17:00', 'Salón A'),
 (2, 'Zumba', '2024-07-02', '18:00', 'Gimnasio'),
@@ -90,7 +90,7 @@ INSERT INTO raw.actividad VALUES
 (14, 'Parkour', '2024-07-14', '11:00', 'Pista'),
 (15, 'Taller de canto', '2024-07-15', '13:00', 'Salón Coral');
 
--- Insert partido data
+-- Seed sports matches
 INSERT INTO raw.partido VALUES 
 (1, 1, 'UADE', 'UCA', '2024-07-01', '17:00', 'Estadio A', 'Fútbol'),
 (2, 11, 'UBA', 'UADE', '2024-07-02', '18:00', 'Estadio B', 'Handball'),
@@ -108,7 +108,7 @@ INSERT INTO raw.partido VALUES
 (14, 14, 'UNLA', 'UADE', '2024-07-14', '20:30', 'Estadio B', 'Gimnasia'),
 (15, 15, 'UADE', 'UCA', '2024-07-15', '21:30', 'Estadio C', 'Judo');
 
--- Insert cuota data
+-- Seed membership dues
 INSERT INTO raw.cuota VALUES
 (1, 5000, '2024-06-28', 1, 1),
 (2, 5000, '2024-07-28', 2, 0),
@@ -126,7 +126,7 @@ INSERT INTO raw.cuota VALUES
 (14, 5000, '2024-05-28', 14, 1),
 (15, 5000, '2024-07-28', 15, 0);
 
--- Insert entrada data
+-- Seed tickets
 INSERT INTO raw.entrada VALUES 
 (1, 1, 1000, 1, NULL, NULL),
 (2, 2, 1200, 2, NULL, NULL),

@@ -57,7 +57,7 @@ SELECT
     END as venue_type
 FROM evento;
 
--- Partidos (Sports matches)
+-- Sports matches
 INSERT INTO dim_event (
     event_id, event_name, event_type, sport, location,
     event_date, event_time, event_datetime, event_year, event_month, event_quarter,
@@ -79,7 +79,7 @@ SELECT
     'Estadio' as venue_type
 FROM partido;
 
--- Actividades (Activities)
+-- Activities
 INSERT INTO dim_event (
     event_id, event_name, event_type, sport, location,
     event_date, event_time, event_datetime, event_year, event_month, event_quarter,

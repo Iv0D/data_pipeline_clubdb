@@ -22,7 +22,7 @@ CREATE DATABASE CLUB;
 
 USE CLUB;
 
--- SOCIO
+-- Members
 CREATE TABLE SOCIO (
     IDSOCIO INT PRIMARY KEY,
     NOMBRE VARCHAR(100)  NOT NULL,
@@ -32,7 +32,7 @@ CREATE TABLE SOCIO (
     ESTADO INT NOT NULL DEFAULT 1 CHECK (ESTADO IN (0,1))
 	);
 
--- CUOTA
+-- Membership dues
 CREATE TABLE CUOTA (
     IDCUOTA INT PRIMARY KEY,
     PRECIO INT NOT NULL,
@@ -42,12 +42,12 @@ CREATE TABLE CUOTA (
     FOREIGN KEY (IDSOCIO) REFERENCES SOCIO(IDSOCIO)
 	);
 
--- DEPORTE
+-- Sports
 CREATE TABLE DEPORTE (
     NOMBRE VARCHAR(100) NOT NULL PRIMARY KEY,
 	);
 
--- EQUIPO
+-- Teams
 CREATE TABLE EQUIPO (
     IDEQUIPO INT PRIMARY KEY,
     NOMBRE VARCHAR(100) NOT NULL,
@@ -56,7 +56,7 @@ CREATE TABLE EQUIPO (
     FOREIGN KEY (DEPORTE) REFERENCES DEPORTE(NOMBRE)
 	);
 
--- JUGADORES
+-- Players
 CREATE TABLE JUGADOR (
     IDJUGADOR INT PRIMARY KEY,
     NOMBRE VARCHAR(100) NOT NULL,
@@ -66,7 +66,7 @@ CREATE TABLE JUGADOR (
     FOREIGN KEY (IDEQUIPO) REFERENCES EQUIPO(IDEQUIPO)
 	);
 
--- EVENTO
+-- Events
 CREATE TABLE EVENTO (
     IDEVENTO INT PRIMARY KEY,
     NOMBRE VARCHAR(100) NOT NULL,
@@ -75,7 +75,7 @@ CREATE TABLE EVENTO (
     LUGAR VARCHAR(100) NOT NULL
 	);
 
---ACTIVIDAD
+-- Activities
 CREATE TABLE ACTIVIDAD (
     IDACTIVIDAD INT PRIMARY KEY,
     NOMBRE VARCHAR(100) NOT NULL,
@@ -84,7 +84,7 @@ CREATE TABLE ACTIVIDAD (
     LUGAR VARCHAR(100) NOT NULL
 	);
 
--- PARTIDO
+-- Matches
 CREATE TABLE PARTIDO (
     IDPARTIDO INT PRIMARY KEY,
 	IDEQUIPO INT NOT NULL,
@@ -98,7 +98,7 @@ CREATE TABLE PARTIDO (
 	FOREIGN KEY (DEPORTE) REFERENCES DEPORTE(NOMBRE)
 	);
 
--- ENTRADA
+-- Tickets
 
 CREATE TABLE ENTRADA (
     IDENTRADA INT PRIMARY KEY,
@@ -113,7 +113,7 @@ CREATE TABLE ENTRADA (
 	FOREIGN KEY (IDACTIVIDAD) REFERENCES ACTIVIDAD(IDACTIVIDAD)
 	);
 
--- EMPLEADOS
+-- Employees
 CREATE TABLE EMPLEADO (
     LEGAJO INT PRIMARY KEY,
     NOMBRE VARCHAR(100) NOT NULL,
@@ -135,7 +135,7 @@ GO
 
 USE CLUB
 
---EVENTO
+-- Events
 INSERT INTO EVENTO VALUES 
 (1, 'Concierto Rock', '2024-07-01', '20:00', 'Auditorio A'),
 (2, 'Feria de Libros', '2024-07-02', '10:00', 'Salón B'),
@@ -153,7 +153,7 @@ INSERT INTO EVENTO VALUES
 (14, 'Torneo Ajedrez', '2024-07-14', '14:00', 'Salón F'),
 (15, 'Teatro Infantil', '2024-07-15', '16:00', 'Teatro 2');
 
--- ACTIVIDAD
+-- Activities
 INSERT INTO ACTIVIDAD VALUES 
 (1, 'Taller de teatro', '2024-07-01', '17:00', 'Salón A'),
 (2, 'Zumba', '2024-07-02', '18:00', 'Gimnasio'),
@@ -171,7 +171,7 @@ INSERT INTO ACTIVIDAD VALUES
 (14, 'Parkour', '2024-07-14', '11:00', 'Pista'),
 (15, 'Taller de canto', '2024-07-15', '13:00', 'Salón Coral');
 
---DEPORTE
+-- Sports
 INSERT INTO DEPORTE VALUES 
 ('Fútbol'),
 ('Básquet'),
@@ -189,7 +189,7 @@ INSERT INTO DEPORTE VALUES
 ('Gimnasia'),
 ('Judo');
 
---EQUIPO
+-- Teams
 INSERT INTO EQUIPO VALUES
 (1, 'UADE Fútbol', 1, 'Fútbol'),
 (2, 'UADE Básquet', 1, 'Básquet'),
@@ -207,7 +207,7 @@ INSERT INTO EQUIPO VALUES
 (14, 'UADE Gimnasia', 1, 'Gimnasia'),
 (15, 'UADE Judo', 1, 'Judo');
 
---JUGADORES
+-- Players
 INSERT INTO JUGADOR VALUES 
 (1, 'Lucas', 'González', '30000001', 1),
 (2, 'Matías', 'Ruiz', '30000002', 1),
@@ -287,7 +287,7 @@ INSERT INTO JUGADOR VALUES
 (75, 'Ignacio', 'Montes', '16161676', 15);
 
 
---PARTIDO
+-- Matches
 INSERT INTO PARTIDO VALUES 
 (1, 1, 'UADE', 'UCA', '2024-07-01', '17:00', 'Estadio A', 'Fútbol'),
 (2, 11, 'UBA', 'UADE', '2024-07-02', '18:00', 'Estadio B', 'Handball'),
@@ -306,7 +306,7 @@ INSERT INTO PARTIDO VALUES
 (15, 15, 'UADE', 'UCA', '2024-07-15', '21:30', 'Estadio C', 'Judo');
 
 
---EMPLEADOS
+-- Employees
 INSERT INTO EMPLEADO VALUES 
 (1, 'Roberto', 'Méndez', '88888881', 1, NULL, NULL),
 (2, 'Santiago', 'López', '88888882', NULL, 1, NULL),
@@ -324,7 +324,7 @@ INSERT INTO EMPLEADO VALUES
 (14, 'Julio', 'Moreno', '88888894', NULL, 5, NULL),
 (15, 'Emilia', 'Quiroga', '88888895', NULL, NULL, 5);
 
---SOCIOS
+-- Members
 INSERT INTO SOCIO VALUES 
 (1, 'Juan', 'Pérez', '12345678', '2024-06-01', 1),
 (2, 'Ana', 'Gómez', '23456789', '2024-06-02', 1),
@@ -343,7 +343,7 @@ INSERT INTO SOCIO VALUES
 (15, 'Camila', 'Vega', '55667788', '2024-06-15', 1);
 
 
---CUOTAS
+-- Membership dues
 INSERT INTO CUOTA VALUES
 (1, 5000, '2024-06-28', 1, 1),
 (2, 5000, '2024-07-28', 2, 0),
@@ -362,7 +362,7 @@ INSERT INTO CUOTA VALUES
 (15, 5000, '2024-07-28', 15, 0);
 
 
---ENTRADAS
+-- Tickets
 INSERT INTO ENTRADA VALUES 
 (1, 1, 1000, 1, NULL, NULL),
 (2, 2, 1200, 2, NULL, NULL),
@@ -389,9 +389,9 @@ GO
 /* ===== VIEWS & TRIGGERS ===== */
 
 USE CLUB
---- VISTAS ---
+-- Views
 
--- Vista 1: Jugadores por deporte
+-- View 1 groups players by sport.
 CREATE VIEW JugadoresPorDeporte AS
 SELECT
     JUGADOR.IDJUGADOR,
@@ -405,7 +405,7 @@ FROM
     INNER JOIN EQUIPO ON JUGADOR.IDEQUIPO = EQUIPO.IDEQUIPO
     INNER JOIN DEPORTE ON EQUIPO.DEPORTE = DEPORTE.NOMBRE;
 
--- Vista 2: Total de socios por alta mensual
+-- View 2 counts member registrations by month.
 CREATE VIEW TotalSociosPorAltaMensual AS
 SELECT
     YEAR(FECHAALTA) AS Año,
@@ -417,25 +417,25 @@ GROUP BY
     YEAR(FECHAALTA),
     MONTH(FECHAALTA);
 
--- Ver todos los jugadores por deporte
+-- List all players by sport.
 SELECT * FROM JugadoresPorDeporte;
 
--- Ver solo los jugadores de Fútbol
+-- List soccer players.
 SELECT *
 FROM JugadoresPorDeporte
 WHERE NombreDeporte = 'Fútbol';
 
 
--- Ver total de socios por mes/año de alta
+-- Count member registrations by year and month.
 SELECT * FROM TotalSociosPorAltaMensual;
 
 
---TRIGGERS--
+-- Triggers
 
 USE CLUB;
 
 
---Trigger de cambio de estado
+-- Audit changes to membership status.
 CREATE TABLE AUDITORIA_SOCIOS (
     IDAUDITORIA INT PRIMARY KEY IDENTITY(1,1),
     IDSOCIO INT,
@@ -463,28 +463,28 @@ BEGIN
         D.ESTADO <> I.ESTADO;
 END;
 
---pruebas de el trigger anterior
+-- Test the membership status trigger.
 
--- Ver estado actual del socio
+-- Check the member's current status.
 SELECT IDSOCIO, NOMBRE, APELLIDO, ESTADO FROM SOCIO WHERE IDSOCIO = 1;
 
--- Ver tabla de auditoría
+-- Inspect the audit table.
 SELECT * FROM AUDITORIA_SOCIOS;
 
--- Cambiar estado a inactivo
+-- Set the member to inactive.
 UPDATE SOCIO SET ESTADO = 0 WHERE IDSOCIO = 1;
 
--- Verificar cambios
+-- Verify the status change.
 SELECT IDSOCIO, NOMBRE, APELLIDO, ESTADO FROM SOCIO WHERE IDSOCIO = 1;
 
--- Cambiar estado a activo
+-- Set the member to active.
 UPDATE SOCIO SET ESTADO = 1 WHERE IDSOCIO = 1;
 
--- Cambiar solo el nombre (no debe dejar registro)
+-- A name-only change should leave the audit table untouched.
 UPDATE SOCIO SET NOMBRE = 'Juan Carlos' WHERE IDSOCIO = 1;
 
 
---Triggor para eliminar socios
+-- Audit member deletions.
 CREATE TABLE AUDITORIA_BAJAS_SOCIOS (
     IDREGISTROBAJA INT PRIMARY KEY IDENTITY(1,1),
     IDSOCIO_ELIMINADO INT,
@@ -509,20 +509,20 @@ BEGIN
     FROM DELETED D;
 END;
 
---prubas del trigger anteror
--- Ver socios actuales
+-- Test the member deletion trigger.
+-- List current members.
 SELECT IDSOCIO, NOMBRE, APELLIDO FROM SOCIO;
 SELECT * FROM AUDITORIA_BAJAS_SOCIOS;
 
--- Eliminar dependencias y luego el socio
+-- Delete dependent records before deleting the member.
 DELETE FROM ENTRADA WHERE IDSOCIO = 2;
 DELETE FROM CUOTA WHERE IDSOCIO = 2;
 DELETE FROM SOCIO WHERE IDSOCIO = 2;
 
--- Verificar baja registrada
+-- Verify the deletion in the audit table.
 SELECT IDSOCIO, NOMBRE, APELLIDO FROM SOCIO;
 
---Intentar eliminar un socio que no existe (no genera error ni auditoría)
+-- Deleting a missing member should succeed without adding an audit entry.
 DELETE FROM SOCIO WHERE IDSOCIO = 999;
 
 
@@ -533,7 +533,7 @@ GO
 
 USE CLUB 
 
--- FUNCION: Cantidad de cuotas pagadas por unsocio
+-- Function that counts dues paid by a member.
 CREATE FUNCTION CANTIDADCUOTASPAGADAS (@IDSOCIO INT)
 RETURNS INT
 AS
@@ -547,11 +547,11 @@ BEGIN
     RETURN @CANTIDAD;
 END;
 
--- Ejemplo de uso	:
+-- Example usage
 SELECT DBO.CANTIDADCUOTASPAGADAS(1) AS CUOTASPAGADAS;
 
 
--- PROCEDIMIENTO ALMACENADO: agregar una entrada 
+-- Stored procedure that adds a ticket.
 CREATE PROCEDURE AGREGARENTRADAEVENTO
     @IDENTRADA INT,
     @IDSOCIO INT,
@@ -563,7 +563,7 @@ BEGIN
     VALUES (@IDENTRADA, @IDSOCIO, @PRECIO, @IDEVENTO);
 END;
 
---Ejemplo de uso:
+-- Example usage
 EXEC AGREGARENTRADAEVENTO 20, 3, 800, 2;
 
 
@@ -575,13 +575,13 @@ GO
 -- You can run these after the DB is created
 use CLUB
 
---1. llamar a los socios activos, no activos y todos
+-- 1. List active members, inactive members and all members.
 
 SELECT * FROM SOCIO WHERE ESTADO = 1;
 SELECT * FROM SOCIO WHERE ESTADO = 0;
 SELECT * FROM SOCIO;
 
---2. mostrar socios con cuotas vencidas e impagas
+-- 2. List members with overdue unpaid dues.
 
 SELECT *
 FROM SOCIO
@@ -591,14 +591,14 @@ WHERE IDSOCIO IN (
     WHERE ESTADO = 0 AND FECHAVENC < GETDATE()
 );
 
---3. ver todas las entradas compradas por un/varios socio/s
+-- 3. List tickets purchased by one or more members.
 
 SELECT SOCIO.NOMBRE, SOCIO.APELLIDO, SOCIO.DOCUMENTO, ENTRADA.*
 FROM ENTRADA
 JOIN SOCIO ON ENTRADA.IDSOCIO = SOCIO.IDSOCIO
 WHERE SOCIO.IDSOCIO = 1 OR SOCIO.IDSOCIO = 4;
 
---4. actividades programadas para una fecha determinada
+-- 4. List activities scheduled for a given date.
 
 SELECT 'ACTIVIDAD' AS TIPO, NOMBRE, FECHA, HORA, LUGAR FROM ACTIVIDAD WHERE FECHA = '2024-07-05'
 UNION ALL
@@ -607,11 +607,11 @@ UNION ALL
 SELECT 'EVENTO' AS TIPO, NOMBRE, FECHA, HORA, LUGAR FROM EVENTO WHERE FECHA = '2024-07-05'
 ORDER BY HORA;
 
---5. jugadores de un equipo especifico
+-- 5. List players on a specific team.
 
 SELECT * FROM JUGADOR WHERE IDEQUIPO = 1;
 
---6. empleados asignados a eventos o actividades especificas
+-- 6. List employees assigned to specific events or activities.
 
 SELECT *
 FROM EMPLEADO
@@ -619,7 +619,7 @@ WHERE IDEVENTO = 2
    OR IDACTIVIDAD IS NULL
    OR IDPARTIDO IS NULL
 
---7. agenda completa de eventos/partidos/actividades ordenada por fecha y hora
+-- 7. List events, matches and activities in chronological order.
 
 SELECT 'EVENTO' AS TIPO, IDEVENTO AS ID, NOMBRE, FECHA, HORA, LUGAR FROM EVENTO
 UNION ALL
@@ -628,13 +628,13 @@ UNION ALL
 SELECT 'ACTIVIDAD' AS TIPO, IDACTIVIDAD AS ID, NOMBRE, FECHA, HORA, LUGAR FROM ACTIVIDAD
 ORDER BY FECHA, HORA;
 
---8. mostrar socios que nunca comprar entradas
+-- 8. List members who have never bought a ticket.
 
 SELECT SOCIO.* FROM SOCIO
 LEFT JOIN 
 ENTRADA ON SOCIO.IDSOCIO = ENTRADA.IDSOCIO WHERE ENTRADA.IDENTRADA IS NULL;
 
---9 mostrar la cantidad de jugadores por quipo
+-- 9. Count players per team.
 
 SELECT EQUIPO.IDEQUIPO, EQUIPO.NOMBRE, COUNT(JUGADOR.IDJUGADOR) AS CANTJUGADORES FROM EQUIPO
 LEFT JOIN 
@@ -642,7 +642,7 @@ JUGADOR ON EQUIPO.IDEQUIPO = JUGADOR.IDEQUIPO
 GROUP BY EQUIPO.IDEQUIPO, EQUIPO.NOMBRE
 ORDER BY CANTJUGADORES DESC;
 
---10. mostrar todos los jugadores de un equipo específico, con sus datos y el deporte que practica ese equipo
+-- 10. List the players, player details and sport for a specific team.
 USE CLUB
 
 SELECT 
@@ -656,7 +656,7 @@ FROM JUGADOR
 JOIN EQUIPO ON JUGADOR.IDEQUIPO = EQUIPO.IDEQUIPO
 JOIN DEPORTE ON EQUIPO.DEPORTE = DEPORTE.NOMBRE WHERE EQUIPO.NOMBRE = 'UADE Hockey' OR EQUIPO.NOMBRE = 'UADE Rugby';  
 
---11  Partido, actividad o evento que mas entradas vendio
+-- 11. Find the match, activity or event with the most tickets sold.
 
 SELECT 'Partido' AS TIPO, IDPARTIDO AS IDTIPO, COUNT(*) AS VENDIDAS FROM ENTRADA WHERE IDPARTIDO IS NOT NULL
 GROUP BY IDPARTIDO
@@ -667,7 +667,7 @@ UNION ALL
 SELECT 'Evento', IDEVENTO, COUNT(*) FROM ENTRADA WHERE IDEVENTO IS NOT NULL
 GROUP BY IDEVENTO;
 
---una vez viso cual es elque mas entradas se vendio, con estos podes ver la informacion del partido, evento o actividad
+-- Look up the details of the match, event or activity returned by the previous query.
 SELECT * FROM PARTIDO WHERE IDPARTIDO = 0;
 SELECT * FROM ACTIVIDAD WHERE IDACTIVIDAD = 0;
 SELECT * FROM EVENTO WHERE IDEVENTO = 0;

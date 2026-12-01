@@ -9,6 +9,8 @@ on:
       - sql/init/**
       - sql/star_schema.sql
       - sql/populate_star_schema.sql
+      - .streamlit/config.toml
+      - dashboard.css
       - streamlit_app.py
   workflow_dispatch:
 
@@ -52,7 +54,8 @@ jobs:
       - name: Package the dashboard
         run: |
           mkdir dist
-          cp demo/index.html streamlit_app.py dist/
+          cp demo/index.html streamlit_app.py dashboard.css dist/
+          cp .streamlit/config.toml dist/streamlit-config.toml
           python -m demo.export_snapshot dist/dashboard_snapshot.json
       - uses: actions/upload-pages-artifact@v3
         with:

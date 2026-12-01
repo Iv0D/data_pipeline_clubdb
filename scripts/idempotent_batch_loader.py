@@ -290,10 +290,10 @@ def main():
     
     # Print result
     if result['success']:
-        print(f"✅ Batch load successful: {result['rows_loaded']} rows loaded")
-        print(f"📊 Upsert stats: {result['upsert_stats']}")
+        print(f"Batch load successful: {result['rows_loaded']} rows loaded")
+        print(f"Upsert stats: {result['upsert_stats']}")
     else:
-        print(f"❌ Batch load failed: {result['error']}")
+        print(f"Batch load failed: {result['error']}")
         sys.exit(1)
 
 
