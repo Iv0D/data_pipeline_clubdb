@@ -32,8 +32,10 @@
   font-size: 1.02rem;
   letter-spacing: -0.01em;
 }
-[data-testid="stColumn"] > [data-testid="stVerticalBlockBorderWrapper"],
-[data-testid="stColumn"] > div > [data-testid="stVerticalBlockBorderWrapper"] {
+[data-testid="stColumn"] > [data-testid="stVerticalBlock"] >
+[data-testid="stLayoutWrapper"] > [data-testid="stVerticalBlock"] {
+  background: #fff;
+  border-color: #d9e3ec;
   border-radius: 12px;
 }
 [data-testid="stMetricLabel"] p {
@@ -68,9 +70,4 @@
     width: 100%;
     min-width: 0;
   }
-}
-
-[data-testid="stColumn"] [data-testid="stVerticalBlockBorderWrapper"] {
-  background: #fff;
-  border-color: #d9e3ec;
 }
