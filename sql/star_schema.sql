@@ -135,7 +135,7 @@ CREATE INDEX idx_fact_attendance_attendance_date ON fact_attendance(attendance_d
 
 INSERT INTO dim_date (date_key, full_date, year, quarter, month, month_name, day_of_year, day_of_month, day_of_week, day_name, is_weekend, fiscal_year, fiscal_quarter)
 SELECT 
-    EXTRACT(EPOCH FROM date_series)::INT as date_key,
+    EXTRACT(EPOCH FROM date_series::date)::INT as date_key,
     date_series as full_date,
     EXTRACT(YEAR FROM date_series) as year,
     EXTRACT(QUARTER FROM date_series) as quarter,
