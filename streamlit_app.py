@@ -39,7 +39,7 @@ def query_dashboard_data():
     from sqlalchemy import create_engine, text
 
     database_url = os.getenv(
-        "DATABASE_URL", "postgresql://postgres:postgres@localhost:5432/club_analytics"
+        "DATABASE_URL", "postgresql+psycopg2://postgres:postgres@localhost:5432/club_analytics"
     )
     engine = create_engine(database_url)
     try:
